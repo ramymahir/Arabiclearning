@@ -1,0 +1,9 @@
+node_modules/
+web/build/
+web/.svelte-kit/
+__pycache__/
+.pytest_cache/
+.coverage
+.cache/
+.env
+football/output/

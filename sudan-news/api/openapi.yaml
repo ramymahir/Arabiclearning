@@ -1,0 +1,272 @@
+openapi: 3.1.0
+info:
+  title: Sudan News Agent API
+  version: 1.0.0
+  description: |
+    v1 contract (spec §10). Frozen: change only via a contract PR approved by the tech lead.
+    Public reads are anonymous and cached; writes need a JWT. Errors use RFC 9457 problem+json.
+    Pagination is cursor-based (?cursor=&limit=, max 50). Times are UTC (ISO 8601).
+    x-implemented marks what the current build serves; everything else is contract-only.
+servers:
+  - url: /v1
+tags:
+  - {name: public}
+  - {name: user}
+  - {name: auth}
+  - {name: admin}
+paths:
+  /editions/today:
+    get:
+      tags: [public]
+      x-implemented: true
+      summary: Today's ranked stories (card fields). "Today" = current date in Africa/Khartoum.
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Edition"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+  /editions/{date}:
+    get:
+      tags: [public]
+      x-implemented: true
+      summary: Past edition
+      parameters:
+        - {name: date, in: path, required: true, schema: {type: string, format: date}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Edition"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+  /stories:
+    get:
+      tags: [public]
+      x-implemented: true
+      summary: Feed of published stories, newest first. `q` (search) is v2.
+      parameters:
+        - {name: category, in: query, schema: {$ref: "#/components/schemas/Category"}}
+        - {name: min_score, in: query, schema: {type: number, minimum: 0, maximum: 100}}
+        - {name: since, in: query, schema: {type: string, format: date-time}}
+        - {name: q, in: query, schema: {type: string}, description: v2}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {$ref: "#/components/parameters/Limit"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items: {type: array, items: {$ref: "#/components/schemas/StoryCard"}}
+                  next_cursor: {type: [string, "null"]}
+        "400": {$ref: "#/components/responses/Problem"}
+  /stories/{id}:
+    get:
+      tags: [public]
+      x-implemented: true
+      summary: Story detail + sources + score breakdown
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/StoryDetail"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+  /stories/{id}/like:
+    post: {tags: [user], security: [{bearer: []}], summary: Like (idempotent), parameters: [{$ref: "#/components/parameters/StoryId"}], responses: {"204": {description: Liked}, "401": {$ref: "#/components/responses/Problem"}}}
+    delete: {tags: [user], security: [{bearer: []}], summary: Unlike (idempotent), parameters: [{$ref: "#/components/parameters/StoryId"}], responses: {"204": {description: Unliked}, "401": {$ref: "#/components/responses/Problem"}}}
+  /stories/{id}/save:
+    post: {tags: [user], security: [{bearer: []}], summary: Save (idempotent), parameters: [{$ref: "#/components/parameters/StoryId"}], responses: {"204": {description: Saved}, "401": {$ref: "#/components/responses/Problem"}}}
+    delete: {tags: [user], security: [{bearer: []}], summary: Unsave (idempotent), parameters: [{$ref: "#/components/parameters/StoryId"}], responses: {"204": {description: Unsaved}, "401": {$ref: "#/components/responses/Problem"}}}
+  /me:
+    get: {tags: [user], security: [{bearer: []}], summary: Profile, responses: {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/User"}}}}}}
+    patch:
+      tags: [user]
+      security: [{bearer: []}]
+      summary: Update preferences
+      requestBody: {content: {application/json: {schema: {type: object, properties: {language: {enum: [ar, en]}, notify_at: {type: [string, "null"], pattern: "^\\d{2}:\\d{2}$"}}}}}}
+      responses: {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/User"}}}}}
+    delete: {tags: [user], security: [{bearer: []}], summary: Account deletion (v2), responses: {"202": {description: Deletion scheduled (within 24 h)}}}
+  /me/saved:
+    get:
+      tags: [user]
+      security: [{bearer: []}]
+      summary: Saved stories, newest first
+      parameters: [{$ref: "#/components/parameters/Cursor"}, {$ref: "#/components/parameters/Limit"}]
+      responses: {"200": {description: OK, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/StoryCard"}}, next_cursor: {type: [string, "null"]}}}}}}}
+  /auth/otp/request:
+    post:
+      tags: [auth]
+      summary: Send a 6-digit OTP (10-min expiry; 5 requests/hour per email)
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [email], properties: {email: {type: string, format: email}}}}}}
+      responses: {"202": {description: Sent if the address is valid}, "429": {$ref: "#/components/responses/Problem"}}
+  /auth/otp/verify:
+    post:
+      tags: [auth]
+      summary: Verify OTP (5 attempts) -> access token (15 min) + refresh cookie (30 days, httpOnly)
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [email, code], properties: {email: {type: string, format: email}, code: {type: string, pattern: "^\\d{6}$"}}}}}}
+      responses: {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Token"}}}}, "400": {$ref: "#/components/responses/Problem"}}
+  /auth/refresh:
+    post: {tags: [auth], summary: Refresh access token (refresh cookie), responses: {"200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Token"}}}}, "401": {$ref: "#/components/responses/Problem"}}}
+  /auth/logout:
+    post: {tags: [auth], summary: Revoke refresh cookie, responses: {"204": {description: Logged out}}}
+  /admin/sources:
+    get: {tags: [admin], security: [{bearer: []}], summary: List sources, responses: {"200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Source"}}}}}}}
+    post: {tags: [admin], security: [{bearer: []}], summary: Create source (collected next run, no deploy), requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Source"}}}}, responses: {"201": {description: Created, content: {application/json: {schema: {$ref: "#/components/schemas/Source"}}}}}}
+  /admin/sources/{id}:
+    patch: {tags: [admin], security: [{bearer: []}], summary: Edit / disable source, parameters: [{name: id, in: path, required: true, schema: {type: integer}}], requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/Source"}}}}, responses: {"200": {description: OK}}}
+  /admin/runs:
+    get:
+      tags: [admin]
+      security: [{bearer: []}]
+      summary: Pipeline runs, failures, cost
+      parameters: [{name: since, in: query, schema: {type: string, format: date-time}}, {$ref: "#/components/parameters/Limit"}]
+      responses: {"200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/PipelineRun"}}}}}}
+  /healthz:
+    get: {tags: [public], x-implemented: true, summary: Liveness, servers: [{url: /}], responses: {"200": {description: OK}}}
+  /readyz:
+    get: {tags: [public], x-implemented: true, summary: Readiness (database reachable), servers: [{url: /}], responses: {"200": {description: Ready}, "503": {$ref: "#/components/responses/Problem"}}}
+
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    StoryId: {name: id, in: path, required: true, schema: {type: integer}}
+    Cursor: {name: cursor, in: query, schema: {type: string}, description: Opaque cursor from next_cursor}
+    Limit: {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 20}}
+  responses:
+    Problem:
+      description: RFC 9457 problem
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [type, title, status]
+            properties:
+              type: {type: string}
+              title: {type: string}
+              status: {type: integer}
+              detail: {type: string}
+  schemas:
+    Category: {type: string, enum: [politics, security, humanitarian, economy, health, regions, international, other]}
+    CredLabel: {type: string, enum: [well_corroborated, likely_reliable, unverified, doubtful, debunked]}
+    Localized:
+      type: object
+      required: [ar]
+      properties: {ar: {type: [string, "null"]}, en: {type: [string, "null"]}}
+    StoryCard:
+      type: object
+      required: [id, headline, category, first_seen_at, sources, credibility]
+      properties:
+        id: {type: integer}
+        rank: {type: [integer, "null"], description: Position in the edition (1-based); null outside an edition}
+        headline: {$ref: "#/components/schemas/Localized"}
+        summary: {$ref: "#/components/schemas/Localized"}
+        category: {$ref: "#/components/schemas/Category"}
+        first_seen_at: {type: string, format: date-time}
+        last_updated_at: {type: string, format: date-time}
+        lead_image: {type: [object, "null"], properties: {url: {type: string}, check: {type: [string, "null"]}}}
+        sources:
+          type: object
+          required: [total, independent]
+          properties: {total: {type: integer}, independent: {type: integer}}
+        credibility:
+          type: object
+          required: [score, label]
+          properties:
+            score: {type: number}
+            label: {$ref: "#/components/schemas/CredLabel"}
+        counts: {type: object, properties: {likes: {type: integer}}}
+    StoryDetail:
+      type: object
+      required: [id, headline, summary, category, first_seen_at, sources, credibility]
+      properties:
+        id: {type: integer}
+        headline: {$ref: "#/components/schemas/Localized"}
+        summary: {$ref: "#/components/schemas/Localized"}
+        category: {$ref: "#/components/schemas/Category"}
+        first_seen_at: {type: string, format: date-time}
+        first_source: {type: [object, "null"], properties: {id: {type: integer}, name: {type: string}}}
+        lead_image: {type: [object, "null"], properties: {url: {type: string}, check: {type: [string, "null"]}}}
+        sources:
+          type: object
+          required: [total, independent, items]
+          properties:
+            total: {type: integer}
+            independent: {type: integer}
+            items:
+              type: array
+              items:
+                type: object
+                required: [source, type, tier, url]
+                properties:
+                  source: {type: string}
+                  type: {type: string}
+                  tier: {enum: [A, B, C]}
+                  url: {type: string}
+                  title: {type: string}
+                  published_at: {type: [string, "null"], format: date-time}
+        credibility:
+          type: object
+          required: [score, label, review_status, breakdown]
+          properties:
+            score: {type: number}
+            label: {$ref: "#/components/schemas/CredLabel"}
+            review_status: {enum: [auto, pending, approved, overridden, hidden]}
+            capped: {type: boolean, description: Single-source cap (59) applied}
+            breakdown:
+              type: array
+              items:
+                type: object
+                required: [criterion, weight, sub_score]
+                properties:
+                  criterion: {enum: [corroboration, source_reliability, media, time, attribution, language, factcheck]}
+                  weight: {type: number}
+                  sub_score: {type: number}
+                  reason: {type: [string, "null"]}
+            updated_at: {type: [string, "null"], format: date-time}
+        viewer: {type: [object, "null"], properties: {liked: {type: boolean}, saved: {type: boolean}}}
+        counts: {type: object, properties: {likes: {type: integer}}}
+    Edition:
+      type: object
+      required: [date, stories]
+      properties:
+        date: {type: string, format: date}
+        published_at: {type: [string, "null"], format: date-time}
+        stories: {type: array, items: {$ref: "#/components/schemas/StoryCard"}}
+    Source:
+      type: object
+      required: [name, type, method, tier]
+      properties:
+        id: {type: integer, readOnly: true}
+        name: {type: string}
+        domain: {type: [string, "null"]}
+        type: {enum: [website, search, x, telegram]}
+        method: {enum: [rss, html, playwright, api]}
+        feed_url: {type: [string, "null"]}
+        selectors: {type: object}
+        language: {type: string}
+        tier: {enum: [A, B, C]}
+        is_official: {type: boolean}
+        active: {type: boolean}
+    PipelineRun:
+      type: object
+      properties:
+        id: {type: integer}
+        run_type: {type: string}
+        step: {type: string}
+        source_id: {type: [integer, "null"]}
+        started_at: {type: string, format: date-time}
+        finished_at: {type: [string, "null"], format: date-time}
+        status: {type: string}
+        items: {type: [integer, "null"]}
+        error: {type: [string, "null"]}
+        llm_tokens: {type: [integer, "null"]}
+        cost_usd: {type: [number, "null"]}
+    User:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        email: {type: string}
+        role: {enum: [reader, editor, admin]}
+        language: {enum: [ar, en]}
+        notify_at: {type: [string, "null"]}
+    Token:
+      type: object
+      required: [access_token, expires_in]
+      properties: {access_token: {type: string}, token_type: {const: bearer}, expires_in: {type: integer}}

@@ -1,0 +1,22 @@
+{
+  "$id": "same_event.v2",
+  "description": "Spec §9 same_event (v2): only for pairs with similarity 0.78-0.88.",
+  "type": "object",
+  "properties": {
+    "same_event": {
+      "type": "boolean"
+    },
+    "confidence": {
+      "type": "number"
+    },
+    "reason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "same_event",
+    "confidence",
+    "reason"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,4 @@
+# Production embeddings (EMBEDDING_PROVIDER=e5). CPU wheels keep the worker image smaller.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+sentence-transformers>=3.0

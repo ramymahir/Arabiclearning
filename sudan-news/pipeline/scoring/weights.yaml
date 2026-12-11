@@ -1,0 +1,38 @@
+# Spec §8.4 criteria weights. v1 active: corroboration, source_reliability, time, attribution,
+# language (total 75 -> score re-normalized to 0-100). media + factcheck activate in v2.
+criteria:
+  corroboration:      {weight: 25, active: true}
+  source_reliability: {weight: 20, active: true}
+  media:              {weight: 15, active: false}   # v2
+  time:               {weight: 10, active: true}
+  attribution:        {weight: 10, active: true}
+  language:           {weight: 10, active: true}
+  factcheck:          {weight: 10, active: false}   # v2
+
+corroboration_map: {1: 0.25, 2: 0.5, 3: 0.75, 4: 1.0}     # independent sources; 4+ = 1.0
+tier_map: {A: 1.0, B: 0.7, C: 0.4}
+unknown_social: 0.2
+time_conflict_hours: 24
+
+trust:
+  single_source_cap: 59          # FR-13: independent_source_count = 1 -> score <= 59
+  high_impact_review_min: 80     # v2: high-impact + score >= 80 -> review_status pending
+
+ranking:                         # spec §8.5
+  w_sources: 0.4
+  w_score: 0.4
+  w_recency: 0.2
+  sources_saturation: 5
+  recency_tau_hours: 12          # e^(-h/12): halves roughly every 8.3 h
+  edition_size: 40
+  edition_window_hours: 24
+
+# Spec §8.3 clustering. Thresholds are per embedding provider; tune on the 300 labelled pairs
+# (Week 2) and commit the notebook. `no_entity_join` is a v1 addition: when either article has no
+# gazetteer entity, the entity rule cannot apply, so a stricter similarity is required instead.
+clustering:
+  window_hours: 48
+  candidates: 5
+  e5:   {join: 0.88, tiebreak_low: 0.78, no_entity_join: 0.93}
+  hash: {join: 0.70, tiebreak_low: 0.62, no_entity_join: 0.80}   # dev/CI only; measured on fixtures
+  syndication_similarity: 0.92   # same body text from another outlet -> same independent_group

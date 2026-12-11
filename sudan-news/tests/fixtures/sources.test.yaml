@@ -1,0 +1,8 @@
+# Test registry (fictional fixture feeds). feed_url paths are relative to this file.
+sources:
+  - {name: "سودان تربيون", domain: sudantribune.net, method: rss, feed_url: feeds/tribune.xml, tier: A}
+  - {name: "التغيير", domain: altaghyeer.info, method: rss, feed_url: feeds/taghyeer.xml, tier: B}
+  - {name: "الراكوبة", domain: alrakoba.net, method: rss, feed_url: feeds/rakoba.xml, tier: C}
+  - {name: "النيلين", domain: alnilin.com, method: rss, feed_url: feeds/nilin.xml, tier: C}
+  - {name: "الجزيرة نت", domain: aljazeera.net, method: rss, feed_url: feeds/aljazeera.xml, tier: A, selectors: {keyword_filter: sudan}}
+  - {name: "مصدر معطل", domain: broken.example, method: rss, feed_url: feeds/missing.xml, tier: B}

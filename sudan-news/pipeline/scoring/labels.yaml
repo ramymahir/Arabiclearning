@@ -1,0 +1,12 @@
+# Spec §8.4 labels (minimum score). debunked is forced by a fact-check match (v2).
+thresholds:
+  well_corroborated: 80
+  likely_reliable: 60
+  unverified: 40
+  doubtful: 0
+display:
+  well_corroborated: {ar: "مؤكد من مصادر متعددة", en: "Well corroborated", token: green}
+  likely_reliable:   {ar: "موثوق على الأرجح",    en: "Likely reliable",   token: blue}
+  unverified:        {ar: "غير مؤكد",            en: "Unverified",        token: amber}
+  doubtful:          {ar: "مشكوك فيه",           en: "Doubtful",          token: red}
+  debunked:          {ar: "مُفنَّد",              en: "Debunked",          token: red-outline}

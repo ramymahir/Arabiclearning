@@ -1,0 +1,54 @@
+{
+  "$id": "rubric_score.v1",
+  "description": "Spec §9 rubric_score (strong tier). Scores in {0, 0.5, 1}; reasons in Arabic, <= 200 chars.",
+  "type": "object",
+  "properties": {
+    "attribution": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "number",
+          "enum": [
+            0,
+            0.5,
+            1
+          ]
+        },
+        "reason_ar": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "score",
+        "reason_ar"
+      ],
+      "additionalProperties": false
+    },
+    "language": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "number",
+          "enum": [
+            0,
+            0.5,
+            1
+          ]
+        },
+        "reason_ar": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "score",
+        "reason_ar"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "attribution",
+    "language"
+  ],
+  "additionalProperties": false
+}

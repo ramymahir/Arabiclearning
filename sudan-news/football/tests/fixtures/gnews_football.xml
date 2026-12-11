@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>gnews_football.xml (TEST FIXTURE - fictional content)</title>
+<item>
+<title>الهلال يتغلب على المريخ 2-1 ويتصدر الدوري - النيلين</title><link>https://news.google.com/rss/articles/f1</link><description></description>
+<pubDate>Thu, 10 Dec 2026 19:00:00 +0000</pubDate>
+<source url="https://www.alnilin.com">النيلين</source>
+</item>
+<item>
+<title>منتخب السودان يستعد لمواجهة السنغال في تصفيات كأس العالم - كورة سودانية</title><link>https://news.google.com/rss/articles/f2</link><description></description>
+<pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+<source url="https://sudan-football.example">كورة سودانية</source>
+</item>
+</channel></rss>

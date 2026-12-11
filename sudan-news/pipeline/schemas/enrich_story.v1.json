@@ -1,0 +1,78 @@
+{
+  "$id": "enrich_story.v1",
+  "description": "Spec §9 enrich_story (fast tier). v1 fills Arabic only; EN fields may be empty strings until v2.",
+  "type": "object",
+  "properties": {
+    "headline_ar": {
+      "type": "string"
+    },
+    "summary_ar": {
+      "type": "string"
+    },
+    "headline_en": {
+      "type": "string"
+    },
+    "summary_en": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "politics",
+        "security",
+        "humanitarian",
+        "economy",
+        "health",
+        "regions",
+        "international",
+        "other"
+      ]
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "place",
+              "actor",
+              "person",
+              "organization",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "is_high_impact": {
+      "type": "boolean"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "headline_ar",
+    "summary_ar",
+    "headline_en",
+    "summary_en",
+    "category",
+    "entities",
+    "is_high_impact",
+    "claims"
+  ],
+  "additionalProperties": false
+}

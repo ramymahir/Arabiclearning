@@ -1,0 +1,26 @@
+{
+  "$id": "factcheck_match.v2",
+  "description": "Spec §9 factcheck_match (v2): only for stories with score <= 40.",
+  "type": "object",
+  "properties": {
+    "match": {
+      "type": "boolean"
+    },
+    "verdict": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    },
+    "reason_ar": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "match",
+    "verdict",
+    "url",
+    "reason_ar"
+  ],
+  "additionalProperties": false
+}

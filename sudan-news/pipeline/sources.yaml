@@ -1,0 +1,25 @@
+# v1 source list (spec: 10-15 websites via RSS + HTML). Seeded into `sources` with
+#   python -m pipeline.run seed-sources
+# After seeding, the admin UI (FR-01) is the source of truth. Tiers are editor-owned:
+#   A = established outlets with editorial standards / international media
+#   B = credible local outlets, official agencies
+#   C = aggregators, opinion-heavy or unverified outlets
+# selectors.keyword_filter: sudan  -> keep only Sudan-related items (international feeds).
+# Feed URLs are unverified from the build sandbox: run a first collection and fix failures.
+sources:
+  - {name: "سودان تربيون", domain: sudantribune.net, method: rss, feed_url: "https://sudantribune.net/feed/", tier: A}
+  - {name: "راديو دبنقا", domain: dabangasudan.org, method: rss, feed_url: "https://www.dabangasudan.org/ar/feed", tier: A}
+  - {name: "التغيير", domain: altaghyeer.info, method: rss, feed_url: "https://www.altaghyeer.info/ar/feed/", tier: B}
+  - {name: "عاين", domain: 3ayin.com, method: rss, feed_url: "https://3ayin.com/feed/", tier: B}
+  - {name: "دارفور 24", domain: darfur24.com, method: rss, feed_url: "https://www.darfur24.com/feed/", tier: B}
+  - {name: "السوداني", domain: alsudaninews.com, method: rss, feed_url: "https://alsudaninews.com/feed/", tier: B}
+  - {name: "سودانايل", domain: sudanile.com, method: rss, feed_url: "https://sudanile.com/feed/", tier: B}
+  - {name: "باج نيوز", domain: bajnews.net, method: rss, feed_url: "https://bajnews.net/feed/", tier: C}
+  - {name: "الراكوبة", domain: alrakoba.net, method: rss, feed_url: "https://www.alrakoba.net/feed/", tier: C}
+  - {name: "النيلين", domain: alnilin.com, method: rss, feed_url: "https://www.alnilin.com/feed", tier: C}
+  - {name: "وكالة السودان للأنباء (سونا)", domain: suna-sd.net, method: html, feed_url: "https://suna-sd.net/", tier: B, is_official: true,
+     selectors: {list_item: "a[href*='/posts/']", title: "h1", body: "article", time: "time"}}
+  - {name: "الجزيرة نت", domain: aljazeera.net, method: rss, feed_url: "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9", tier: A, selectors: {keyword_filter: sudan}}
+  - {name: "بي بي سي عربي", domain: bbc.com, method: rss, feed_url: "https://feeds.bbci.co.uk/arabic/rss.xml", tier: A, selectors: {keyword_filter: sudan}}
+  - {name: "فرانس 24", domain: france24.com, method: rss, feed_url: "https://www.france24.com/ar/rss", tier: A, selectors: {keyword_filter: sudan}}
+  - {name: "سكاي نيوز عربية", domain: skynewsarabia.com, method: rss, feed_url: "https://www.skynewsarabia.com/rss", tier: A, selectors: {keyword_filter: sudan}}
