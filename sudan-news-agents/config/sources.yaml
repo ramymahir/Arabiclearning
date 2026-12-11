@@ -1,0 +1,91 @@
+# Source registry for the Sudan news + football agents.
+#
+# Fields
+#   id           unique key
+#   name         display name (used in outputs)
+#   type         rss | google_news | html
+#   url          feed / listing URL (a relative path = local file, used by tests)
+#   lang         ar | en
+#   tier         local | official | intl_wire | intl_major | aggregator
+#   alignment    independent | gov | rsf | intl | unknown
+#                (used by the "camp diversity" factor: a story confirmed by outlets
+#                 from opposing camps, or by neutral/international outlets, scores higher)
+#   reliability  0..1 editorial prior. THESE ARE STARTING VALUES - calibrate them
+#                monthly against your own fact-check log (see README > Calibration).
+#   categories   [news] / [sports] / [news, sports]
+#   filter       optional keyword set applied to items (sudan | football)
+#   selector     (html only) CSS selector for article <a> links
+#
+# NOTE: feed URLs must be verified from a machine with open internet:
+#   python -m sna check-sources
+
+defaults:
+  reliability: 0.45
+  alignment: unknown
+  tier: local
+
+sources:
+  # ---------------- Sudanese outlets ----------------
+  - {id: sudantribune_ar, name: "سودان تربيون", type: rss, url: "https://sudantribune.net/feed/", lang: ar, tier: local, alignment: independent, reliability: 0.80, categories: [news, sports]}
+  - {id: sudantribune_en, name: "Sudan Tribune", type: rss, url: "https://sudantribune.com/feed/", lang: en, tier: local, alignment: independent, reliability: 0.80, categories: [news]}
+  - {id: dabanga_ar, name: "راديو دبنقا", type: rss, url: "https://www.dabangasudan.org/ar/feed", lang: ar, tier: local, alignment: independent, reliability: 0.80, categories: [news]}
+  - {id: dabanga_en, name: "Radio Dabanga", type: rss, url: "https://www.dabangasudan.org/en/feed", lang: en, tier: local, alignment: independent, reliability: 0.80, categories: [news]}
+  - {id: altaghyeer, name: "التغيير", type: rss, url: "https://www.altaghyeer.info/ar/feed/", lang: ar, tier: local, alignment: independent, reliability: 0.70, categories: [news, sports]}
+  - {id: ayin, name: "عاين", type: rss, url: "https://3ayin.com/feed/", lang: ar, tier: local, alignment: independent, reliability: 0.75, categories: [news]}
+  - {id: darfur24, name: "دارفور 24", type: rss, url: "https://www.darfur24.com/feed/", lang: ar, tier: local, alignment: independent, reliability: 0.65, categories: [news]}
+  - {id: alsudani, name: "السوداني", type: rss, url: "https://alsudaninews.com/feed/", lang: ar, tier: local, alignment: unknown, reliability: 0.65, categories: [news, sports]}
+  - {id: sudanile, name: "سودانايل", type: rss, url: "https://sudanile.com/feed/", lang: ar, tier: local, alignment: unknown, reliability: 0.60, categories: [news]}
+  - {id: bajnews, name: "باج نيوز", type: rss, url: "https://bajnews.net/feed/", lang: ar, tier: local, alignment: unknown, reliability: 0.60, categories: [news, sports]}
+  - {id: alrakoba, name: "الراكوبة", type: rss, url: "https://www.alrakoba.net/feed/", lang: ar, tier: aggregator, alignment: unknown, reliability: 0.55, categories: [news, sports]}
+  - {id: alnilin, name: "النيلين", type: rss, url: "https://www.alnilin.com/feed", lang: ar, tier: aggregator, alignment: unknown, reliability: 0.50, categories: [news, sports]}
+  - {id: suna, name: "وكالة السودان للأنباء (سونا)", type: html, url: "https://suna-sd.net/", selector: "a[href*='/posts/']", lang: ar, tier: official, alignment: gov, reliability: 0.60, categories: [news, sports]}
+
+  # Discovery layer: catches Sudanese sites with no RSS. Each item is re-attributed
+  # to its real publisher (matched by domain to the ids above, else default reliability).
+  - {id: gnews_sd_ar, name: "Google News (السودان)", type: google_news, url: "https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86+when:1d&hl=ar&gl=SD&ceid=SD:ar", lang: ar, tier: aggregator, categories: [news]}
+
+  # ---------------- International wires (tier 1) ----------------
+  # Reuters/AP/AFP retired public RSS; Google News site: queries are the stable proxy.
+  - {id: reuters, name: "Reuters", type: google_news, url: "https://news.google.com/rss/search?q=Sudan+site:reuters.com+when:1d&hl=en-US&gl=US&ceid=US:en", lang: en, tier: intl_wire, alignment: intl, reliability: 0.95, categories: [news, sports], force_source: true}
+  - {id: ap, name: "Associated Press", type: google_news, url: "https://news.google.com/rss/search?q=Sudan+site:apnews.com+when:1d&hl=en-US&gl=US&ceid=US:en", lang: en, tier: intl_wire, alignment: intl, reliability: 0.93, categories: [news], force_source: true}
+  - {id: afp_ar, name: "AFP (فرانس 24)", type: rss, url: "https://www.france24.com/ar/rss", lang: ar, tier: intl_wire, alignment: intl, reliability: 0.90, categories: [news], filter: sudan}
+
+  # ---------------- Major international media (tier 2) ----------------
+  - {id: aljazeera_ar, name: "الجزيرة نت", type: rss, url: "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9", lang: ar, tier: intl_major, alignment: intl, reliability: 0.85, categories: [news, sports], filter: sudan}
+  - {id: aljazeera_en, name: "Al Jazeera English", type: rss, url: "https://www.aljazeera.com/xml/rss/all.xml", lang: en, tier: intl_major, alignment: intl, reliability: 0.85, categories: [news], filter: sudan}
+  - {id: bbc_ar, name: "بي بي سي عربي", type: rss, url: "https://feeds.bbci.co.uk/arabic/rss.xml", lang: ar, tier: intl_major, alignment: intl, reliability: 0.88, categories: [news], filter: sudan}
+  - {id: bbc_africa, name: "BBC News Africa", type: rss, url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml", lang: en, tier: intl_major, alignment: intl, reliability: 0.88, categories: [news], filter: sudan}
+  - {id: skynews_ar, name: "سكاي نيوز عربية", type: rss, url: "https://www.skynewsarabia.com/rss", lang: ar, tier: intl_major, alignment: intl, reliability: 0.75, categories: [news, sports], filter: sudan}
+  - {id: asharq_awsat, name: "الشرق الأوسط", type: rss, url: "https://aawsat.com/feed", lang: ar, tier: intl_major, alignment: intl, reliability: 0.75, categories: [news], filter: sudan}
+  - {id: un_news_ar, name: "أخبار الأمم المتحدة", type: rss, url: "https://news.un.org/feed/subscribe/ar/news/all/rss.xml", lang: ar, tier: intl_major, alignment: intl, reliability: 0.85, categories: [news], filter: sudan}
+
+  # ---------------- Football ----------------
+  - {id: gnews_sd_football, name: "Google News (كرة سودانية)", type: google_news, url: "https://news.google.com/rss/search?q=%D8%A7%D9%84%D9%87%D9%84%D8%A7%D9%84+OR+%D8%A7%D9%84%D9%85%D8%B1%D9%8A%D8%AE+OR+%22%D9%85%D9%86%D8%AA%D8%AE%D8%A8+%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86%22+when:1d&hl=ar&gl=SD&ceid=SD:ar", lang: ar, tier: aggregator, categories: [sports]}
+  - {id: gnews_sd_football_en, name: "Google News (Sudan football)", type: google_news, url: "https://news.google.com/rss/search?q=Sudan+football+OR+%22Al-Hilal+Omdurman%22+OR+%22Al-Merrikh%22+when:1d&hl=en-US&gl=US&ceid=US:en", lang: en, tier: aggregator, categories: [sports]}
+  - {id: bbc_football, name: "BBC Sport Football", type: rss, url: "https://feeds.bbci.co.uk/sport/football/rss.xml", lang: en, tier: intl_major, alignment: intl, reliability: 0.88, categories: [sports]}
+  - {id: bbc_ar_sport, name: "بي بي سي عربي رياضة", type: rss, url: "https://feeds.bbci.co.uk/arabic/sports/rss.xml", lang: ar, tier: intl_major, alignment: intl, reliability: 0.88, categories: [sports]}
+
+# Domain -> source id map used to re-attribute Google News items.
+domain_map:
+  sudantribune.net: sudantribune_ar
+  sudantribune.com: sudantribune_en
+  dabangasudan.org: dabanga_ar
+  altaghyeer.info: altaghyeer
+  3ayin.com: ayin
+  darfur24.com: darfur24
+  alsudaninews.com: alsudani
+  sudanile.com: sudanile
+  bajnews.net: bajnews
+  alrakoba.net: alrakoba
+  alnilin.com: alnilin
+  suna-sd.net: suna
+  reuters.com: reuters
+  apnews.com: ap
+  france24.com: afp_ar
+  aljazeera.net: aljazeera_ar
+  aljazeera.com: aljazeera_en
+  bbc.com: bbc_ar
+  bbc.co.uk: bbc_ar
+  skynewsarabia.com: skynews_ar
+  aawsat.com: asharq_awsat
+  news.un.org: un_news_ar

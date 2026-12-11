@@ -1,0 +1,54 @@
+# Credibility ("fact-check") score weights. Sum of weights should be 1.0.
+# score = 100 * sum(w_i * S_i) - 100 * penalty     (clamped to 0..100)
+weights:
+  corroboration: 0.30   # S_corr: number of independent outlets (log-saturating)
+  international: 0.25   # S_intl: picked up by wires (Reuters/AP/AFP) or major intl media
+  originality:   0.15   # S_orig: reliability of the outlet that broke it, original vs. re-published
+  reliability:   0.15   # S_rel : mean reliability of all outlets carrying it
+  diversity:     0.15   # S_div : confirmed across camps / neutral outlets (not one partisan echo chamber)
+
+corroboration_saturation: 6     # outlets at which S_corr reaches 1.0
+international_values:
+  intl_wire: 1.0
+  intl_major: 0.8
+  cites_intl: 0.5               # a local outlet explicitly cites Reuters/Al Jazeera/etc.
+
+penalties:
+  hedge_term: 0.04              # per hedging/rumour marker found ("unconfirmed", "شائعات"...)
+  hedge_max: 0.12
+  copy_only: 0.05               # every item is a re-publication of someone else's report
+
+labels:                         # minimum score for each verification label
+  min_outlets: {verified: 3, corroborated: 2}   # a single outlet can never be more than 'developing'
+  verified: 75
+  corroborated: 55
+  developing: 40                # below this -> "unverified" (watchlist only, never a headline)
+
+clustering:
+  similarity_threshold: 0.30    # merge articles whose title similarity >= threshold
+  max_time_gap_hours: 36
+
+headlines:
+  top_n: 10
+  min_label: developing
+
+sports:
+  top_n: 8
+  # Ranking for the football digest: priority = a*credibility + b*sudan_relevance + c*coverage
+  priority_weights: {credibility: 0.45, relevance: 0.40, coverage: 0.15}
+  relevance_keywords:           # weight 0..1, normalized text match (Arabic is normalized automatically)
+    "منتخب السودان": 1.0
+    "صقور الجديان": 1.0
+    "الهلال": 0.9
+    "المريخ": 0.9
+    "الدوري السوداني": 0.9
+    "الدوري الممتاز": 0.7
+    "السودان": 0.6
+    "Sudan": 0.6
+    "Al-Hilal Omdurman": 0.9
+    "Al-Merrikh": 0.9
+    "دوري أبطال أفريقيا": 0.6
+    "الكونفدرالية": 0.5
+    "CAF": 0.4
+    "كأس أمم أفريقيا": 0.6
+    "AFCON": 0.6

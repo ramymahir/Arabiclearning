@@ -1,0 +1,15 @@
+# Test registry: same schema as config/sources.yaml, pointing at local fictional fixture feeds.
+defaults: {reliability: 0.45, alignment: unknown, tier: local}
+sources:
+  - {id: sudantribune_ar, name: "سودان تربيون", type: rss, url: local_tribune.xml, lang: ar, alignment: independent, reliability: 0.80, categories: [news, sports]}
+  - {id: altaghyeer, name: "التغيير", type: rss, url: local_taghyeer.xml, lang: ar, alignment: independent, reliability: 0.70, categories: [news, sports]}
+  - {id: alrakoba, name: "الراكوبة", type: rss, url: local_rakoba.xml, lang: ar, tier: aggregator, reliability: 0.55, categories: [news]}
+  - {id: aljazeera_ar, name: "الجزيرة نت", type: rss, url: intl_aljazeera.xml, lang: ar, tier: intl_major, alignment: intl, reliability: 0.85, categories: [news], filter: sudan}
+  - {id: reuters, name: "Reuters", type: google_news, url: intl_reuters_gn.xml, lang: en, tier: intl_wire, alignment: intl, reliability: 0.95, categories: [news], force_source: true}
+  - {id: gnews_sd_ar, name: "Google News", type: google_news, url: gnews_ar.xml, lang: ar, tier: aggregator, categories: [news]}
+  - {id: alnilin, name: "النيلين", type: rss, url: missing_feed.xml, lang: ar, tier: aggregator, reliability: 0.50, categories: [sports]}
+  - {id: gnews_sd_football, name: "Google News (football)", type: google_news, url: gnews_football.xml, lang: ar, tier: aggregator, categories: [sports]}
+domain_map:
+  altaghyeer.info: altaghyeer
+  alnilin.com: alnilin
+  reuters.com: reuters
